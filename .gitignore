@@ -1,0 +1,16 @@
+# Environnement virtuel Python (se recrée avec pip)
+.venv/
+
+# Fichiers temporaires de Python
+__pycache__/
+*.pyc
+
+# Base de données générée (se recrée avec creation.sql + donnees_test.sql)
+base_de_donnees/liboso.db
+
+# Dossiers de build Flet (APK)
+build/
+
+# Fichiers de VS Code et de Windows
+.vscode/
+Thumbs.db
