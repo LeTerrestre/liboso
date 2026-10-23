@@ -42,5 +42,6 @@ def ecran_connexion(afficher):
             champ_mot_de_passe,
             message,
             ft.FilledButton("Se connecter", on_click=se_connecter),
+            ft.TextButton("Créer un compte", on_click=lambda e: afficher("inscription")),
         ],
     )

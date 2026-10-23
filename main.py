@@ -2,6 +2,7 @@ import flet as ft
 
 from ecrans.accueil import ecran_accueil
 from ecrans.connexion import ecran_connexion
+from ecrans.inscription import ecran_inscription
 
 
 def main(page: ft.Page):
@@ -19,6 +20,8 @@ def main(page: ft.Page):
         page.controls.clear()
         if nom_ecran == "connexion":
             page.add(ecran_connexion(afficher))
+        elif nom_ecran == "inscription":
+            page.add(ecran_inscription(afficher))
         elif nom_ecran == "accueil":
             page.add(ecran_accueil(afficher, utilisateur))
         page.update()

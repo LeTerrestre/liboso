@@ -1,6 +1,7 @@
 """Gestion des mots de passe et de la connexion des utilisateurs."""
 
 import bcrypt
+import sqlite3
 
 from services.db import get_connexion
 
@@ -37,7 +38,45 @@ def connecter(email, mot_de_passe):
         return None
     return utilisateur
 
+def creer_compte(nom, prenom, email, mot_de_passe, role, consentement_rgpd):
+    """
+    Crée un compte étudiant ou propriétaire.
+    Retourne l'identifiant du nouvel utilisateur.
+    Lève une ValueError avec un message clair si une donnée est incorrecte.
+    """
+    nom = nom.strip()
+    prenom = prenom.strip()
+    email = email.strip().lower()
 
+    # Vérifications avant d'écrire dans la base
+    if not nom or not prenom or not email or not mot_de_passe:
+        raise ValueError("Tous les champs sont obligatoires.")
+    if "@" not in email or "." not in email:
+        raise ValueError("L'adresse email n'est pas valide.")
+    if len(mot_de_passe) < 8:
+        raise ValueError("Le mot de passe doit contenir au moins 8 caractères.")
+    if role not in ("etudiant", "proprietaire"):
+        raise ValueError("Choisis : étudiant ou propriétaire.")
+    if not consentement_rgpd:
+        raise ValueError("Tu dois accepter la politique de confidentialité.")
+
+    connexion = get_connexion()
+    try:
+        curseur = connexion.execute(
+            """
+            INSERT INTO utilisateur
+                (nom, prenom, email, mot_de_passe_hash, role, consentement_rgpd)
+            VALUES (?, ?, ?, ?, ?, 1)
+            """,
+            (nom, prenom, email, hacher_mot_de_passe(mot_de_passe), role),
+        )
+        connexion.commit()
+        return curseur.lastrowid
+    except sqlite3.IntegrityError:
+        # La contrainte UNIQUE sur l'email a bloqué l'insertion
+        raise ValueError("Cet email est déjà utilisé.")
+    finally:
+        connexion.close()
 # Petit test : python -m services.auth
 if __name__ == "__main__":
     print("Bon mot de passe   :", connecter("lea@liboso.test", "Liboso2026!") is not None)
