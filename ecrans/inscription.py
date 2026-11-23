@@ -24,10 +24,7 @@ def ecran_inscription(afficher):
             ]
         ),
     )
-    case_rgpd = ft.Checkbox(
-        label="J'accepte que Liboso utilise mes données pour gérer mon compte (RGPD).",
-        value=False,
-    )
+    case_rgpd = ft.Checkbox(value=False)
     message = ft.Text("", color=ft.Colors.RED)
 
     def s_inscrire(e):
@@ -61,7 +58,15 @@ def ecran_inscription(afficher):
             champ_nom,
             champ_email,
             champ_mot_de_passe,
-            case_rgpd,
+            ft.Row(
+                controls=[
+                    case_rgpd,
+                    ft.Text(
+                        "J'accepte que Liboso utilise mes données pour gérer mon compte (RGPD).",
+                        expand=True,
+                    ),
+                ],
+            ),
             message,
             ft.FilledButton("Créer mon compte", on_click=s_inscrire),
             ft.TextButton("J'ai déjà un compte", on_click=lambda e: afficher("connexion")),
