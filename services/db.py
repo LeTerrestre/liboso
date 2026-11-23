@@ -62,6 +62,52 @@ def rechercher_logements(id_ville=None, nb_mois=None, loyer_max=None):
         connexion.close()
 
 
+def get_logement(id_logement):
+    """Retourne toutes les infos d'un logement, avec sa ville, son pays et son propriétaire."""
+    connexion = get_connexion()
+    try:
+        return connexion.execute(
+            """
+            SELECT l.*, v.nom_ville, v.code_postal, p.nom_pays,
+                   u.prenom AS prenom_proprietaire
+            FROM logement AS l
+            JOIN ville AS v ON v.id_ville = l.id_ville
+            JOIN pays AS p ON p.id_pays = v.id_pays
+            JOIN utilisateur AS u ON u.id_utilisateur = l.id_utilisateur
+            WHERE l.id_logement = ?
+            """,
+            (id_logement,),
+        ).fetchone()
+    finally:
+        connexion.close()
+
+
+def lister_photos(id_logement):
+    """Retourne les photos d'un logement, dans l'ordre d'affichage."""
+    connexion = get_connexion()
+    try:
+        return connexion.execute(
+            "SELECT id_photo, chemin_fichier, ordre FROM photo "
+            "WHERE id_logement = ? ORDER BY ordre",
+            (id_logement,),
+        ).fetchall()
+    finally:
+        connexion.close()
+
+
+def lister_durees_acceptees(id_logement):
+    """Retourne la liste des durées (en mois) acceptées par un logement."""
+    connexion = get_connexion()
+    try:
+        lignes = connexion.execute(
+            "SELECT nb_mois FROM accepter WHERE id_logement = ? ORDER BY nb_mois",
+            (id_logement,),
+        ).fetchall()
+        return [ligne["nb_mois"] for ligne in lignes]
+    finally:
+        connexion.close()
+
+
 # Petit test : python -m services.db
 if __name__ == "__main__":
     print("Tous :", len(rechercher_logements()))

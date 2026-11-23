@@ -58,6 +58,9 @@ def ecran_accueil(afficher, utilisateur):
                         f"{logement['nom_ville']} · {logement['type_logement']} · "
                         f"{logement['loyer_mensuel']:.0f} € / mois"
                     ),
+                    trailing=ft.Icon(ft.Icons.CHEVRON_RIGHT),
+                    # id=... fige la valeur de l'id pour chaque ligne de la boucle
+                    on_click=lambda e, id=logement["id_logement"]: afficher("fiche", id_logement=id),
                 )
             )
         if logements:
