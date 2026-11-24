@@ -96,6 +96,8 @@ def ecran_espace_proprietaire(afficher, utilisateur):
                 ],
             ),
             ft.Text("Espace propriétaire", color="#0B6E69", weight=ft.FontWeight.BOLD),
+            ft.FilledButton("Ajouter un logement", icon=ft.Icons.ADD_HOME,
+                            on_click=lambda e: afficher("ajout_logement")),
             message,
             ft.Text("Demandes reçues", size=18, weight=ft.FontWeight.BOLD),
             zone_demandes,

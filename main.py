@@ -1,6 +1,7 @@
 import flet as ft
 
 from ecrans.accueil import ecran_accueil
+from ecrans.ajout_logement import ecran_ajout_logement
 from ecrans.connexion import ecran_connexion
 from ecrans.demande import ecran_demande
 from ecrans.espace_proprietaire import ecran_espace_proprietaire
@@ -44,6 +45,8 @@ def main(page: ft.Page):
             page.add(ecran_accueil(afficher, connecte))
         elif nom_ecran == "espace_proprietaire":
             page.add(ecran_espace_proprietaire(afficher, connecte))
+        elif nom_ecran == "ajout_logement":
+            page.add(ecran_ajout_logement(afficher, connecte))
         elif nom_ecran == "fiche":
             page.add(ecran_fiche_logement(afficher, connecte, id_logement))
         elif nom_ecran == "demande":

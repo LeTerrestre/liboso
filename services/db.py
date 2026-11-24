@@ -122,6 +122,7 @@ def periode_deja_reservee(connexion, id_logement, date_entree, date_sortie):
     ).fetchone()
     return ligne is not None
 
+
 # Petit test : python -m services.db
 if __name__ == "__main__":
     print("Tous :", len(rechercher_logements()))

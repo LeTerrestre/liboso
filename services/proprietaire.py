@@ -3,6 +3,13 @@
 from datetime import date
 
 from services.db import get_connexion, periode_deja_reservee
+from services.demandes import lire_date
+from services.photos import (
+    NB_PHOTOS_MAX,
+    enregistrer_photo,
+    supprimer_fichier_photo,
+    verifier_photo,
+)
 
 
 def lister_logements_proprietaire(id_proprietaire):
@@ -95,5 +102,72 @@ def repondre_demande(id_demande, id_proprietaire, accepter):
                     (aujourd_hui, demande["id_logement"], id_demande,
                      demande["date_sortie"], demande["date_entree"]),
                 )
+    finally:
+        connexion.close()
+
+
+def creer_logement(id_proprietaire, titre, type_logement, adresse, id_ville,
+                   surface, loyer, est_meuble, texte_date_dispo, description,
+                   durees, photos):
+    """
+    Crée un logement avec ses durées acceptées et ses photos.
+    `photos` est une liste de (nom_fichier, contenu_en_bytes).
+    L'annonce est créée « en_attente » : elle doit être validée par l'admin (RG8).
+    """
+    # --- Vérifications ---
+    titre = (titre or "").strip()
+    adresse = (adresse or "").strip()
+    if not titre or not adresse:
+        raise ValueError("Le titre et l'adresse sont obligatoires.")
+    if type_logement not in ("chambre", "studio", "appartement"):
+        raise ValueError("Choisis le type de logement.")
+    if not id_ville:
+        raise ValueError("Choisis la ville.")
+    try:
+        surface = float(str(surface).replace(",", "."))
+        loyer = float(str(loyer).replace(",", "."))
+    except ValueError:
+        raise ValueError("La surface et le loyer doivent être des nombres.")
+    if surface <= 0 or loyer <= 0:
+        raise ValueError("La surface et le loyer doivent être supérieurs à 0.")
+    date_dispo = lire_date(texte_date_dispo)
+    if not durees:
+        raise ValueError("Coche au moins une durée acceptée (RG6).")
+    if len(photos) > NB_PHOTOS_MAX:
+        raise ValueError(f"{NB_PHOTOS_MAX} photos maximum.")
+    for nom_fichier, contenu in photos:
+        verifier_photo(nom_fichier, contenu)
+
+    # --- Copie des photos puis écriture en base, dans une transaction ---
+    chemins = [enregistrer_photo(nom, contenu) for nom, contenu in photos]
+    connexion = get_connexion()
+    try:
+        with connexion:
+            curseur = connexion.execute(
+                """
+                INSERT INTO logement (titre, type_logement, adresse, surface_m2, loyer_mensuel,
+                                      est_meuble, description, date_disponibilite,
+                                      id_utilisateur, id_ville)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (titre, type_logement, adresse, surface, loyer, 1 if est_meuble else 0,
+                 (description or "").strip() or None, date_dispo.isoformat(),
+                 id_proprietaire, int(id_ville)),
+            )
+            id_logement = curseur.lastrowid
+            for nb_mois in durees:
+                connexion.execute("INSERT INTO accepter (id_logement, nb_mois) VALUES (?, ?)",
+                                  (id_logement, int(nb_mois)))
+            for ordre, chemin in enumerate(chemins, start=1):
+                connexion.execute(
+                    "INSERT INTO photo (chemin_fichier, ordre, id_logement) VALUES (?, ?, ?)",
+                    (chemin, ordre, id_logement),
+                )
+        return id_logement
+    except Exception:
+        # La base a annulé la transaction : on supprime aussi les fichiers copiés
+        for chemin in chemins:
+            supprimer_fichier_photo(chemin)
+        raise
     finally:
         connexion.close()
