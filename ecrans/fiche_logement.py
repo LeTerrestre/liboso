@@ -134,8 +134,6 @@ def ecran_fiche_logement(afficher, utilisateur, id_logement):
         scroll=ft.ScrollMode.AUTO,
         expand=True,
         controls=[
-            ft.TextButton("Retour", icon=ft.Icons.ARROW_BACK,
-                          on_click=lambda e: afficher("accueil")),
             bandeau,
             ft.Text(logement["titre"], size=24, weight=ft.FontWeight.BOLD),
             ft.Text(f"{logement['loyer_mensuel']:.0f} € / mois", size=20, color="#0B6E69",

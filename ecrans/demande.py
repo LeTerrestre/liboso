@@ -53,8 +53,6 @@ def ecran_demande(afficher, utilisateur, id_logement):
         scroll=ft.ScrollMode.AUTO,
         expand=True,
         controls=[
-            ft.TextButton("Retour au logement", icon=ft.Icons.ARROW_BACK,
-                          on_click=lambda e: afficher("fiche", id_logement=id_logement)),
             ft.Text("Demande de réservation", size=24, weight=ft.FontWeight.BOLD, color="#0B6E69"),
             ft.Text(f"{logement['titre']} · {logement['nom_ville']}"),
             ft.Text(f"{logement['loyer_mensuel']:.0f} € / mois"),

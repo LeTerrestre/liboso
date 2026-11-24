@@ -128,8 +128,6 @@ def ecran_ajout_logement(afficher, utilisateur):
         scroll=ft.ScrollMode.AUTO,
         expand=True,
         controls=[
-            ft.TextButton("Retour", icon=ft.Icons.ARROW_BACK,
-                          on_click=lambda e: afficher("espace_proprietaire")),
             ft.Text("Ajouter un logement", size=24, weight=ft.FontWeight.BOLD, color="#0B6E69"),
             champ_titre,
             ft.Row(controls=[choix_type, choix_ville]),

@@ -82,8 +82,6 @@ def ecran_mes_demandes(afficher, utilisateur):
         scroll=ft.ScrollMode.AUTO,
         expand=True,
         controls=[
-            ft.TextButton("Retour à la recherche", icon=ft.Icons.ARROW_BACK,
-                          on_click=lambda e: afficher("accueil")),
             ft.Text("Mes demandes", size=24, weight=ft.FontWeight.BOLD, color="#0B6E69"),
             message,
             liste,
