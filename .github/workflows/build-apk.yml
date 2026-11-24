@@ -1,0 +1,47 @@
+# Construit l'APK Android de Liboso sur un serveur de GitHub.
+# Se lance à chaque "git push", ou à la main depuis l'onglet Actions.
+name: Build APK
+
+on:
+  push:
+    branches: [master, main]
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+
+      - name: Installer Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Installer Flet
+        run: pip install "flet[all]==1.0.5"
+
+      - name: Créer la base de données (script + données de test)
+        run: |
+          python -c "
+          import sqlite3
+          c = sqlite3.connect('base_de_donnees/liboso.db')
+          c.executescript(open('base_de_donnees/creation.sql', encoding='utf-8').read())
+          c.executescript(open('base_de_donnees/donnees_test.sql', encoding='utf-8').read())
+          c.close()
+          print('Base creee')
+          "
+
+      - name: Construire l'APK
+        env:
+          PYTHONIOENCODING: utf-8
+        run: flet build apk --exclude .github -v
+
+      - name: Mettre l'APK à disposition
+        uses: actions/upload-artifact@v4
+        with:
+          name: liboso-apk
+          path: build/apk

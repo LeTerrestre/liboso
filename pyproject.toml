@@ -1,0 +1,19 @@
+[project]
+name = "liboso"
+version = "1.0.0"
+description = "Liboso : réservation de logements étudiants au Benelux"
+authors = [{ name = "Bilal H'mami" }]
+requires-python = ">=3.12"
+dependencies = [
+    "flet==1.0.5",
+    "bcrypt==5.0.0",
+]
+
+[tool.flet]
+org = "be.liboso"
+product = "Liboso"
+company = "Liboso Development"
+copyright = "Copyright (C) 2026 Liboso Development"
+
+[tool.flet.app]
+path = "."

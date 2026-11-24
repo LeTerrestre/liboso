@@ -1,11 +1,26 @@
 """Accès à la base de données SQLite de Liboso."""
 
+import os
+import shutil
 import sqlite3
 from pathlib import Path
 
-# Chemin du fichier liboso.db, calculé à partir de l'emplacement de ce fichier.
-# Ainsi, le chemin est juste quel que soit le dossier d'où on lance l'appli.
-CHEMIN_BD = Path(__file__).resolve().parent.parent / "base_de_donnees" / "liboso.db"
+DOSSIER_PROJET = Path(__file__).resolve().parent.parent
+BD_INITIALE = DOSSIER_PROJET / "base_de_donnees" / "liboso.db"
+
+# Dans l'application installée (téléphone), Flet donne un dossier où l'appli
+# a le droit d'écrire : FLET_APP_STORAGE_DATA. Sur le PC (python main.py),
+# cette variable n'existe pas et on garde la base du dossier du projet.
+if os.environ.get("FLET_APP_STORAGE_DATA"):
+    DOSSIER_DONNEES = Path(os.environ["FLET_APP_STORAGE_DATA"])
+    CHEMIN_BD = DOSSIER_DONNEES / "liboso.db"
+    if not CHEMIN_BD.exists():
+        # Premier lancement : on copie la base livrée avec l'application
+        DOSSIER_DONNEES.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(BD_INITIALE, CHEMIN_BD)
+else:
+    DOSSIER_DONNEES = DOSSIER_PROJET
+    CHEMIN_BD = BD_INITIALE
 
 
 def get_connexion():
@@ -106,6 +121,7 @@ def lister_durees_acceptees(id_logement):
         return [ligne["nb_mois"] for ligne in lignes]
     finally:
         connexion.close()
+
 
 def periode_deja_reservee(connexion, id_logement, date_entree, date_sortie):
     """
