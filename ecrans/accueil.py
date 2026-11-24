@@ -88,6 +88,12 @@ def ecran_accueil(afficher, utilisateur):
                     ft.TextButton("Se déconnecter", on_click=lambda e: afficher("connexion")),
                 ],
             ),
+            ft.OutlinedButton(
+                "Mes demandes",
+                icon=ft.Icons.LIST_ALT,
+                visible=utilisateur["role"] == "etudiant",
+                on_click=lambda e: afficher("mes_demandes"),
+            ),
             ft.Text("Trouve ton logement étudiant"),
             ft.Row(controls=[choix_ville, choix_duree]),
             champ_budget,

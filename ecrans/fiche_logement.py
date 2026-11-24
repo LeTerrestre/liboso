@@ -69,5 +69,12 @@ def ecran_fiche_logement(afficher, utilisateur, id_logement):
             ligne_info("Propriétaire", logement["prenom_proprietaire"]),
             ft.Text("Description", weight=ft.FontWeight.BOLD),
             ft.Text(logement["description"] or "Pas de description."),
+            ft.FilledButton(
+                "Demander à réserver",
+                icon=ft.Icons.EVENT_AVAILABLE,
+                # Seul un étudiant peut envoyer une demande
+                visible=utilisateur["role"] == "etudiant",
+                on_click=lambda e: afficher("demande", id_logement=id_logement),
+            ),
         ],
     )

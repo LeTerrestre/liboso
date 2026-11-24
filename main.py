@@ -2,8 +2,10 @@ import flet as ft
 
 from ecrans.accueil import ecran_accueil
 from ecrans.connexion import ecran_connexion
+from ecrans.demande import ecran_demande
 from ecrans.fiche_logement import ecran_fiche_logement
 from ecrans.inscription import ecran_inscription
+from ecrans.mes_demandes import ecran_mes_demandes
 
 
 def main(page: ft.Page):
@@ -36,6 +38,10 @@ def main(page: ft.Page):
             page.add(ecran_accueil(afficher, connecte))
         elif nom_ecran == "fiche":
             page.add(ecran_fiche_logement(afficher, connecte, id_logement))
+        elif nom_ecran == "demande":
+            page.add(ecran_demande(afficher, connecte, id_logement))
+        elif nom_ecran == "mes_demandes":
+            page.add(ecran_mes_demandes(afficher, connecte))
         page.update()
 
     afficher("connexion")
