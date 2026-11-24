@@ -4,7 +4,7 @@ import calendar
 import sqlite3
 from datetime import date, datetime
 
-from services.db import get_connexion
+from services.db import get_connexion, periode_deja_reservee
 
 
 def ajouter_mois(depart, nb_mois):
@@ -58,6 +58,12 @@ def creer_demande(id_utilisateur, id_logement, nb_mois, texte_date_entree, messa
             raise ValueError("Cette durée n'est pas acceptée pour ce logement.")
 
         date_sortie = ajouter_mois(date_entree, nb_mois)
+
+        # Le logement ne doit pas être déjà réservé sur ces dates
+        if periode_deja_reservee(connexion, id_logement,
+                                 date_entree.isoformat(), date_sortie.isoformat()):
+            raise ValueError("Ce logement est déjà réservé sur une partie de cette période.")
+
         connexion.execute(
             """
             INSERT INTO demande

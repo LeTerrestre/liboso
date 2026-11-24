@@ -107,6 +107,20 @@ def lister_durees_acceptees(id_logement):
     finally:
         connexion.close()
 
+def periode_deja_reservee(connexion, id_logement, date_entree, date_sortie):
+    """
+    True si une demande ACCEPTÉE du logement chevauche la période donnée.
+    Deux périodes se chevauchent si l'une commence avant la fin de l'autre.
+    """
+    ligne = connexion.execute(
+        """
+        SELECT 1 FROM demande
+        WHERE id_logement = ? AND statut_demande = 'acceptee'
+          AND date_entree < ? AND date_sortie > ?
+        """,
+        (id_logement, date_sortie, date_entree),
+    ).fetchone()
+    return ligne is not None
 
 # Petit test : python -m services.db
 if __name__ == "__main__":

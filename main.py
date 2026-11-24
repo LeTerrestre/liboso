@@ -3,6 +3,7 @@ import flet as ft
 from ecrans.accueil import ecran_accueil
 from ecrans.connexion import ecran_connexion
 from ecrans.demande import ecran_demande
+from ecrans.espace_proprietaire import ecran_espace_proprietaire
 from ecrans.fiche_logement import ecran_fiche_logement
 from ecrans.inscription import ecran_inscription
 from ecrans.mes_demandes import ecran_mes_demandes
@@ -29,6 +30,11 @@ def main(page: ft.Page):
             session["utilisateur"] = None          # déconnexion
 
         connecte = session["utilisateur"]
+
+        # Chaque rôle a sa propre page d'accueil
+        if nom_ecran == "accueil" and connecte["role"] == "proprietaire":
+            nom_ecran = "espace_proprietaire"
+
         page.controls.clear()
         if nom_ecran == "connexion":
             page.add(ecran_connexion(afficher))
@@ -36,6 +42,8 @@ def main(page: ft.Page):
             page.add(ecran_inscription(afficher))
         elif nom_ecran == "accueil":
             page.add(ecran_accueil(afficher, connecte))
+        elif nom_ecran == "espace_proprietaire":
+            page.add(ecran_espace_proprietaire(afficher, connecte))
         elif nom_ecran == "fiche":
             page.add(ecran_fiche_logement(afficher, connecte, id_logement))
         elif nom_ecran == "demande":
