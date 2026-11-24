@@ -38,7 +38,7 @@ jobs:
       - name: Construire l'APK
         env:
           PYTHONIOENCODING: utf-8
-        run: flet build apk --exclude .github -v
+        run: flet build apk --yes --exclude .github -v
 
       - name: Mettre l'APK à disposition
         uses: actions/upload-artifact@v4
