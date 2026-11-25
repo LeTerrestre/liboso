@@ -1,9 +1,14 @@
 """Gestion des mots de passe et de la connexion des utilisateurs."""
 
-import bcrypt
+import re
 import sqlite3
 
+import bcrypt
+
 from services.db import get_connexion
+
+# Format d'email : texte@texte.extension (au moins 2 lettres après le point)
+FORMAT_EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[a-z]{2,}$")
 
 
 def hacher_mot_de_passe(mot_de_passe):
@@ -38,6 +43,7 @@ def connecter(email, mot_de_passe):
         return None
     return utilisateur
 
+
 def creer_compte(nom, prenom, email, mot_de_passe, role, consentement_rgpd):
     """
     Crée un compte étudiant ou propriétaire.
@@ -51,8 +57,10 @@ def creer_compte(nom, prenom, email, mot_de_passe, role, consentement_rgpd):
     # Vérifications avant d'écrire dans la base
     if not nom or not prenom or not email or not mot_de_passe:
         raise ValueError("Tous les champs sont obligatoires.")
-    if "@" not in email or "." not in email:
+    if not FORMAT_EMAIL.match(email) or len(email) > 100:
         raise ValueError("L'adresse email n'est pas valide.")
+    if len(nom) > 50 or len(prenom) > 50:
+        raise ValueError("Le nom et le prénom ne peuvent pas dépasser 50 caractères.")
     if len(mot_de_passe) < 8:
         raise ValueError("Le mot de passe doit contenir au moins 8 caractères.")
     if role not in ("etudiant", "proprietaire"):
@@ -77,6 +85,8 @@ def creer_compte(nom, prenom, email, mot_de_passe, role, consentement_rgpd):
         raise ValueError("Cet email est déjà utilisé.")
     finally:
         connexion.close()
+
+
 # Petit test : python -m services.auth
 if __name__ == "__main__":
     print("Bon mot de passe   :", connecter("lea@liboso.test", "Liboso2026!") is not None)

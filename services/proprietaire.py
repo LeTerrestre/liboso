@@ -64,6 +64,9 @@ def repondre_demande(id_demande, id_proprietaire, accepter):
     connexion = get_connexion()
     try:
         with connexion:   # transaction : commit si tout va bien, rollback en cas d'erreur
+            # BEGIN IMMEDIATE : on verrouille la base en écriture AVANT de lire.
+            # Deux acceptations lancées en même temps passent donc l'une après l'autre.
+            connexion.execute("BEGIN IMMEDIATE")
             demande = connexion.execute(
                 """
                 SELECT d.id_logement, d.date_entree, d.date_sortie
@@ -119,6 +122,12 @@ def creer_logement(id_proprietaire, titre, type_logement, adresse, id_ville,
     adresse = (adresse or "").strip()
     if not titre or not adresse:
         raise ValueError("Le titre et l'adresse sont obligatoires.")
+    if len(titre) > 100:
+        raise ValueError("Le titre ne peut pas dépasser 100 caractères.")
+    if len(adresse) > 150:
+        raise ValueError("L'adresse ne peut pas dépasser 150 caractères.")
+    if description and len(description) > 2000:
+        raise ValueError("La description ne peut pas dépasser 2000 caractères.")
     if type_logement not in ("chambre", "studio", "appartement"):
         raise ValueError("Choisis le type de logement.")
     if not id_ville:

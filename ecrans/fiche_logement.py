@@ -2,6 +2,7 @@
 
 import flet as ft
 
+from ecrans.composants import format_date
 from services.db import get_logement, lister_durees_acceptees, lister_photos
 from services.photos import lire_photo
 
@@ -143,7 +144,7 @@ def ecran_fiche_logement(afficher, utilisateur, id_logement):
             ligne_info("Type", logement["type_logement"]),
             ligne_info("Surface", f"{logement['surface_m2']:.0f} m²"),
             ligne_info("Meublé", "oui" if logement["est_meuble"] else "non"),
-            ligne_info("Disponible le", logement["date_disponibilite"]),
+            ligne_info("Disponible le", format_date(logement["date_disponibilite"])),
             ligne_info("Durées", texte_durees),
             ligne_info("Propriétaire", logement["prenom_proprietaire"]),
             ft.Text("Description", weight=ft.FontWeight.BOLD),

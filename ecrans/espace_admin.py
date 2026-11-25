@@ -46,6 +46,8 @@ def ecran_espace_admin(afficher, utilisateur):
     message = ft.Text("", color=ft.Colors.RED)
     contenu = ft.Column(spacing=8)
     onglet = {"actif": "annonces"}
+    # Action en attente de confirmation : ("photo", id_photo, id_logement) ou ("rejet", id_logement)
+    a_confirmer = {"action": None}
 
     bouton_annonces = ft.FilledButton("Annonces", icon=ft.Icons.HOME_WORK,
                                       on_click=lambda e: changer_onglet("annonces"))
@@ -57,29 +59,56 @@ def ecran_espace_admin(afficher, utilisateur):
         photos = lister_photos(a["id_logement"])
         zone_photos = (
             ft.Row(scroll=ft.ScrollMode.AUTO,
-                   controls=[miniature(p, action) for p in photos])
+                   controls=[miniature(p, lambda id_photo, l=a["id_logement"]:
+                                       demander_confirmation(("photo", id_photo, l)))
+                             for p in photos])
             if photos else ft.Text("Aucune photo.", italic=True)
         )
+        action = a_confirmer["action"]
+        if action and action[-1] == a["id_logement"]:
+            # Une action irréversible attend une confirmation sur cette annonce
+            question = ("Supprimer définitivement cette photo ?" if action[0] == "photo"
+                        else "Rejeter définitivement cette annonce ?")
+            boutons = ft.Column(spacing=4, controls=[
+                ft.Text(question, color=ft.Colors.RED_700, weight=ft.FontWeight.BOLD),
+                ft.Row(wrap=True, controls=[
+                    ft.FilledButton("Oui, confirmer", bgcolor=ft.Colors.RED_700,
+                                    on_click=lambda e: confirmer()),
+                    ft.OutlinedButton("Annuler", on_click=lambda e: demander_confirmation(None)),
+                ]),
+            ])
+        else:
+            boutons = ft.Row(wrap=True, controls=[
+                ft.FilledButton("Publier", icon=ft.Icons.CHECK,
+                                on_click=lambda e, id=a["id_logement"]: executer(decider_annonce, id, True)),
+                ft.OutlinedButton("Rejeter", icon=ft.Icons.CLOSE,
+                                  on_click=lambda e, id=a["id_logement"]:
+                                  demander_confirmation(("rejet", id))),
+                ft.TextButton("Voir la fiche",
+                              on_click=lambda e, id=a["id_logement"]: afficher("fiche", id_logement=id)),
+            ])
         return ft.Card(content=ft.Container(padding=12, content=ft.Column(spacing=6, controls=[
             ft.Text(a["titre"], weight=ft.FontWeight.BOLD),
             ft.Text(f"{a['nom_ville']} · {a['type_logement']} · {a['loyer_mensuel']:.0f} € / mois"),
             ft.Text(f"Propriétaire : {a['prenom']} {a['nom']}"),
             zone_photos,
-            ft.Row(wrap=True, controls=[
-                ft.FilledButton("Publier", icon=ft.Icons.CHECK,
-                                on_click=lambda e, id=a["id_logement"]: decider(id, True)),
-                ft.OutlinedButton("Rejeter", icon=ft.Icons.CLOSE,
-                                  on_click=lambda e, id=a["id_logement"]: decider(id, False)),
-                ft.TextButton("Voir la fiche",
-                              on_click=lambda e, id=a["id_logement"]: afficher("fiche", id_logement=id)),
-            ]),
+            boutons,
         ])))
 
-    def action(id_photo):
-        executer(supprimer_photo, id_photo)
+    def demander_confirmation(action):
+        """Affiche (ou annule) la question de confirmation."""
+        a_confirmer["action"] = action
+        remplir()
+        contenu.update()
 
-    def decider(id_logement, publier):
-        executer(decider_annonce, id_logement, publier)
+    def confirmer():
+        """L'admin a confirmé : on exécute l'action en attente."""
+        action = a_confirmer["action"]
+        a_confirmer["action"] = None
+        if action[0] == "photo":
+            executer(supprimer_photo, action[1])
+        else:
+            executer(decider_annonce, action[1], False)
 
     # ---------- Utilisateurs ----------
     def ligne_utilisateur(u):

@@ -6,6 +6,8 @@ from datetime import date, datetime
 
 from services.db import get_connexion, periode_deja_reservee
 
+LONGUEUR_MAX_MESSAGE = 1000
+
 
 def ajouter_mois(depart, nb_mois):
     """Ajoute nb_mois à une date (ex. 31 janvier + 1 mois = 28 ou 29 février)."""
@@ -33,12 +35,16 @@ def creer_demande(id_utilisateur, id_logement, nb_mois, texte_date_entree, messa
         raise ValueError("Choisis une durée.")
     nb_mois = int(nb_mois)
     date_entree = lire_date(texte_date_entree)
+    if message and len(message) > LONGUEUR_MAX_MESSAGE:
+        raise ValueError(f"Le message ne peut pas dépasser {LONGUEUR_MAX_MESSAGE} caractères.")
 
     if date_entree < date.today():
         raise ValueError("La date d'entrée ne peut pas être dans le passé.")
 
     connexion = get_connexion()
     try:
+        # On verrouille la base en écriture avant les vérifications (voir repondre_demande)
+        connexion.execute("BEGIN IMMEDIATE")
         logement = connexion.execute(
             "SELECT date_disponibilite, statut_annonce FROM logement WHERE id_logement = ?",
             (id_logement,),
@@ -88,10 +94,13 @@ def lister_demandes_etudiant(id_utilisateur):
         return connexion.execute(
             """
             SELECT d.id_demande, d.date_entree, d.date_sortie, d.nb_mois,
-                   d.statut_demande, l.titre, l.loyer_mensuel, v.nom_ville
+                   d.statut_demande, l.titre, l.loyer_mensuel, v.nom_ville,
+                   p.prenom AS prenom_proprietaire, p.email AS email_proprietaire,
+                   p.telephone AS telephone_proprietaire
             FROM demande AS d
             JOIN logement AS l ON l.id_logement = d.id_logement
             JOIN ville AS v ON v.id_ville = l.id_ville
+            JOIN utilisateur AS p ON p.id_utilisateur = l.id_utilisateur
             WHERE d.id_utilisateur = ?
             ORDER BY d.date_demande DESC, d.id_demande DESC
             """,

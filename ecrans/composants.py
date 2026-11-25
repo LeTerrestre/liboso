@@ -2,15 +2,16 @@
 
 import flet as ft
 
-# Libellé et couleur des statuts de demande (RG14) et d'annonce (RG8)
+# Libellé et couleur des statuts de demande (RG14) et d'annonce (RG8).
+# Couleurs foncées (_700 / _800) : le texte blanc reste lisible (accessibilité).
 STATUTS = {
-    "en_attente": ("En attente", ft.Colors.ORANGE),
-    "acceptee": ("Acceptée", ft.Colors.GREEN),
-    "refusee": ("Refusée", ft.Colors.RED),
-    "annulee": ("Annulée", ft.Colors.GREY),
-    "publiee": ("Publiée", ft.Colors.GREEN),
-    "rejetee": ("Rejetée", ft.Colors.RED),
-    "retiree": ("Retirée", ft.Colors.GREY),
+    "en_attente": ("En attente", ft.Colors.ORANGE_800),
+    "acceptee": ("Acceptée", ft.Colors.GREEN_700),
+    "refusee": ("Refusée", ft.Colors.RED_700),
+    "annulee": ("Annulée", ft.Colors.GREY_700),
+    "publiee": ("Publiée", ft.Colors.GREEN_700),
+    "rejetee": ("Rejetée", ft.Colors.RED_700),
+    "retiree": ("Retirée", ft.Colors.GREY_700),
 }
 
 
